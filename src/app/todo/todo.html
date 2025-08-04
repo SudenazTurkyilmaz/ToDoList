@@ -1,0 +1,93 @@
+<form class="todo-container" (ngSubmit)="addTask()">
+  <!-- Yeni görev ekleme -->
+  <div class="input-container">
+    <input
+      [(ngModel)]="newTaskTitle"
+      name="newTaskTitle"
+      placeholder="Görev Adı"
+      class="custom-input"
+      required
+    />
+    <button type="submit" class="add-button">+</button>
+  </div>
+
+  <ul class="task-table">
+    <li
+      *ngFor="let task of tasks"
+      style="display: flex; align-items: center; justify-content: space-between"
+    >
+      <div style="flex: 1">
+        <div
+          *ngIf="!task.isEditing"
+          (dblclick)="editTask(task)"
+          [class.completed]="task.completed"
+        >
+          {{ task.title }}
+        </div>
+        <input
+          *ngIf="task.isEditing"
+          [(ngModel)]="task.title"
+          name="taskTitle{{ task.id }}"
+          (blur)="saveTask(task)"
+          (keydown.enter)="saveTask(task)"
+          class="edit-inline"
+          autofocus
+        />
+      </div>
+
+      <div style="display: flex; gap: 6px">
+        <ng-container *ngIf="task.isEditing; else displayTask">
+          <div style="display: flex; gap: 6px">
+            <button
+              type="button"
+              (click)="editTask(task)"
+              style="background-color: green"
+              aria-label="Kaydet"
+              [class.completed]="task.completed"
+            >
+              <i class="fa-solid fa-check"></i>
+            </button>
+            <button
+              type="button"
+              (mousedown)="onCancelMouseDown($event, task)"
+              (click)="cancelEdit(task)"
+              style="background-color: red"
+              aria-label="İptal"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </ng-container>
+
+        <ng-template #displayTask>
+          <div style="display: flex; gap: 6px">
+            <button
+              type="button"
+              (click)="editTask(task)"
+              style="background-color: blue"
+              aria-label="Düzenle"
+            >
+              <i class="fa-solid fa-pen-to-square"></i>
+            </button>
+            <button
+              type="button"
+              (click)="deleteTask(task.id)"
+              style="background-color: red"
+              aria-label="Sil"
+            >
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        </ng-template>
+      </div>
+
+      <input
+        type="checkbox"
+        [(ngModel)]="task.completed"
+        name="taskCompleted{{ task.id }}"
+        style="margin-left: 10px; width: 24px; height: 24px"
+      />
+    </li>
+  </ul>
+  <p class="total-count">Toplam Görev: {{ tasks.length }}</p>
+</form>
